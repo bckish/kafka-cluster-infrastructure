@@ -1,0 +1,8 @@
+services:
+  projection:
+    build: ./events
+    profiles: [verification]
+    volumes:
+      - ledger:/state
+volumes:
+  ledger:
