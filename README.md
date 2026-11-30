@@ -9,6 +9,16 @@ Verified 29 November 2026: the script created a topic, produced two synthetic ch
 
 This single-broker lab does not demonstrate high availability, MSK, TLS/SASL, multi-broker rolling upgrades or production durability. Those require separate validation and approved resources.
 
+## Local KRaft broker upgrade rehearsal
+
+```bash
+bash upgrade/verify.sh
+```
+
+The test uses digest-pinned Apache Kafka 4.2.1 and 4.3.2 images with one disposable KRaft broker and one dedicated persistent volume. It creates a synthetic topic, publishes two records, consumes and synchronously commits their offsets, stops the broker and replaces its image without replacing the data volume. Before finalization the script checks that the existing metadata version remains unchanged and verifies a third record is received at the next committed offset. Only then does it finalize the 4.3 feature versions, publish and consume one additional record and replay all four through a separate group.
+
+Verified 30 November 2026: metadata remained `4.2-IV1` after binary replacement and moved to `4.3-IV0` on explicit finalization. All four records and the original consumer group's offset continuity passed. This is a service-interrupting one-broker rehearsal, not a production rolling upgrade, HA, rollback or AWS MSK upgrade. For multi-broker environments, check supported versions, ISR/replication, controller health, compatibility, approved backups and rollback boundaries; upgrade brokers individually and finalize only after evidence and review. Metadata downgrade after finalization is not assumed safe. See [Apache Kafka 4.3 upgrade guidance](https://kafka.apache.org/43/getting-started/upgrade/).
+
 ## Synthetic event projection and replay
 
 ```bash
