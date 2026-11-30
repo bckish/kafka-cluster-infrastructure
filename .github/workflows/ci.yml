@@ -11,3 +11,4 @@ jobs:
       - run: bash scripts/verify.sh
       - run: bash scripts/verify-events.sh
       - run: bash scripts/verify-outbox.sh
+      - run: bash upgrade/verify.sh

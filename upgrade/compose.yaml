@@ -1,0 +1,6 @@
+services:
+  kafka:
+    image: ${LAB_KAFKA_IMAGE:?Run upgrade/verify.sh}
+  projection:
+    volumes:
+      - ./upgrade/probe.py:/app/upgrade_probe.py:ro
