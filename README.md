@@ -38,3 +38,12 @@ bash scripts/verify-outbox.sh
 ```
 
 Verified 29 November 2026: the rejected transaction left neither a business row nor an outbox row; the two valid records produced four actual Kafka deliveries across the simulated relay interruption, and the projection applied exactly two records. The broker, workers and volumes are disposable and contain synthetic records only. This demonstrates at-least-once delivery and idempotency, not distributed exactly-once processing, concurrent relay safety or an actual payment API integration.
+## Three-broker local KRaft resilience
+
+```bash
+bash ha/verify.sh
+```
+
+The disposable internal Compose network runs three Kafka 4.3.2 combined broker/controller nodes with independent data volumes. A single-partition topic has replication factor three and minimum ISR two. The verifier waits for all three in-sync replicas and writes two synthetic messages with `acks=all`, stops the actual partition leader, verifies a different leader with two in-sync replicas, writes a third message with `acks=all` and reads all three in exact order.
+
+Verified 30 November 2026: both runs passed, including the rerun using the non-deprecated producer command property option. This is one local broker failure, not managed MSK, independent availability zones, production authentication/TLS, controller-only architecture or a measured recovery-time guarantee. All test resources are removed. See [Kafka topic configuration](https://kafka.apache.org/43/generated/topic_config.html).
